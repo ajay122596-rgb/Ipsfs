@@ -8,8 +8,9 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  /* calligraphy display face (Great Vibes via next/font) */
-  --font-display: var(--font-great-vibes);
+  /* display face — same Geist sans, used with tight tracking + champagne
+     gradient for the DNKM wordmark */
+  --font-display: var(--font-geist-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -50,145 +51,146 @@
   --radius: 0.875rem;
 
   /*
-   * Project DNKM — "Moonrise" palette, from the team's night-lake photo:
-   * deep ink-navy sky, moonlit silver, still water — with moonbeam gold
-   * (the light behind the peak) as the accent.
+   * DNKM — "Sunset" palette, from the team's landscape artwork: deep
+   * midnight-navy sky, warm sunset clouds (coral / orange / peach), a
+   * champagne-gold sun, muted lavender haze over slate-blue mountains.
+   * Dark surfaces stay calm; the sunset hues live in the accents.
    */
-  --background: #0b1524;
-  --foreground: #e3ebf4;
-  --card: rgba(16, 28, 44, 0.46);
-  --card-foreground: #e3ebf4;
-  --popover: rgba(12, 22, 36, 0.94);
-  --popover-foreground: #e9f0f8;
-  --primary: #e6b64f;
-  --primary-foreground: #241a05;
-  --primary-hover: #efc366;
-  --secondary: rgba(168, 196, 222, 0.13);
-  --secondary-foreground: #e3ebf4;
-  --muted: rgba(168, 196, 222, 0.10);
-  --muted-foreground: #9fb4c7;
-  --accent: rgba(230, 182, 79, 0.14);
-  --accent-foreground: #f0c56d;
-  --destructive: #ff7a6b;
-  --border: rgba(186, 208, 228, 0.12);
-  --input: rgba(186, 208, 228, 0.14);
-  --ring: rgba(230, 182, 79, 0.55);
-  --chart-1: #e6b64f;
-  --chart-2: #7aa5c4;
-  --chart-3: #9fc3d9;
-  --chart-4: #1f6f78;
-  --chart-5: #d9776b;
-  --sidebar: rgba(16, 28, 44, 0.46);
-  --sidebar-foreground: #e3ebf4;
-  --sidebar-primary: #e6b64f;
-  --sidebar-primary-foreground: #241a05;
-  --sidebar-accent: rgba(168, 196, 222, 0.13);
-  --sidebar-accent-foreground: #e3ebf4;
-  --sidebar-border: rgba(186, 208, 228, 0.12);
-  --sidebar-ring: rgba(230, 182, 79, 0.55);
-  /* scrim strength for the fixed backdrop photo */
-  --scrim-1: rgba(6, 13, 22, 0.50);
-  --scrim-2: rgba(6, 13, 22, 0.20);
-  --scrim-3: rgba(5, 11, 18, 0.32);
-  --scrim-4: rgba(4, 9, 16, 0.70);
-  --vignette: rgba(4, 9, 16, 0.32);
-  /* shine gradient stops for gold text (dark: bright moonbeam) */
-  --gold-a: #e8b64c;
-  --gold-b: #f6d27c;
-  --gold-c: #fff4d4;
+  --background: #071321;
+  --foreground: #f5f6fa;
+  --card: rgba(16, 21, 28, 0.52);
+  --card-foreground: #f5f6fa;
+  --popover: rgba(9, 15, 25, 0.94);
+  --popover-foreground: #f5f6fa;
+  --primary: #ff786f;
+  --primary-foreground: #26100d;
+  --primary-hover: #ff8e87;
+  --secondary: rgba(136, 133, 165, 0.16);
+  --secondary-foreground: #f5f6fa;
+  --muted: rgba(136, 133, 165, 0.10);
+  --muted-foreground: #9b98b5;
+  --accent: rgba(255, 154, 101, 0.16);
+  --accent-foreground: #ff9a65;
+  --destructive: #ff5d54;
+  --border: rgba(255, 194, 165, 0.14);
+  --input: rgba(255, 194, 165, 0.16);
+  --ring: rgba(255, 120, 111, 0.55);
+  --chart-1: #ff786f;
+  --chart-2: #e9cb91;
+  --chart-3: #ff9a65;
+  --chart-4: #26394c;
+  --chart-5: #8885a5;
+  --sidebar: rgba(16, 21, 28, 0.52);
+  --sidebar-foreground: #f5f6fa;
+  --sidebar-primary: #ff786f;
+  --sidebar-primary-foreground: #26100d;
+  --sidebar-accent: rgba(136, 133, 165, 0.16);
+  --sidebar-accent-foreground: #f5f6fa;
+  --sidebar-border: rgba(255, 194, 165, 0.14);
+  --sidebar-ring: rgba(255, 120, 111, 0.55);
+  /* scrim strength for the fixed sunset backdrop photo */
+  --scrim-1: rgba(7, 19, 33, 0.56);
+  --scrim-2: rgba(7, 19, 33, 0.26);
+  --scrim-3: rgba(6, 16, 28, 0.38);
+  --scrim-4: rgba(5, 13, 23, 0.74);
+  --vignette: rgba(4, 10, 19, 0.36);
+  /* shine gradient stops for the champagne-gold wordmark (dark: bright gold) */
+  --gold-a: #e9cb91;
+  --gold-b: #f6e0b0;
+  --gold-c: #fff6df;
 }
 
 /*
- * Light mode: "dawn over the same lake" — the photo washes out into a pale
- * moonstone mist while keeping its shape; gold stays but deepens for
- * contrast on the bright scrim.
+ * Light mode: "morning haze over the same valley" — the artwork washes out
+ * into a pale warm mist while keeping its shape; coral deepens for contrast
+ * on the bright scrim.
  */
 .light {
-  --background: #edf1f7;
-  --foreground: #1b2839;
+  --background: #f3eee7;
+  --foreground: #1c2733;
   --card: rgba(255, 255, 255, 0.55);
-  --card-foreground: #1b2839;
-  --popover: rgba(247, 250, 253, 0.94);
-  --popover-foreground: #1b2839;
-  --primary: #a4751a;
+  --card-foreground: #1c2733;
+  --popover: rgba(250, 247, 242, 0.94);
+  --popover-foreground: #1c2733;
+  --primary: #c7463b;
   --primary-foreground: #ffffff;
-  --primary-hover: #8f6412;
-  --secondary: rgba(27, 40, 57, 0.07);
-  --secondary-foreground: #1b2839;
-  --muted: rgba(27, 40, 57, 0.06);
-  --muted-foreground: #56698a;
-  --accent: rgba(164, 117, 26, 0.12);
-  --accent-foreground: #8a6112;
-  --destructive: #d94f4f;
-  --border: rgba(27, 40, 57, 0.12);
-  --input: rgba(27, 40, 57, 0.16);
-  --ring: rgba(164, 117, 26, 0.5);
-  --chart-1: #a4751a;
-  --chart-2: #4d7fa3;
-  --chart-3: #7aa5c4;
-  --chart-4: #2e6a8e;
-  --chart-5: #cf6a5d;
+  --primary-hover: #b23b31;
+  --secondary: rgba(28, 39, 51, 0.07);
+  --secondary-foreground: #1c2733;
+  --muted: rgba(28, 39, 51, 0.06);
+  --muted-foreground: #4f5a69;
+  --accent: rgba(199, 70, 59, 0.12);
+  --accent-foreground: #a73a2e;
+  --destructive: #d23e33;
+  --border: rgba(28, 39, 51, 0.12);
+  --input: rgba(28, 39, 51, 0.16);
+  --ring: rgba(199, 70, 59, 0.5);
+  --chart-1: #c7463b;
+  --chart-2: #b08a2e;
+  --chart-3: #e07a3f;
+  --chart-4: #26394c;
+  --chart-5: #8885a5;
   --sidebar: rgba(255, 255, 255, 0.55);
-  --sidebar-foreground: #1b2839;
-  --sidebar-primary: #a4751a;
+  --sidebar-foreground: #1c2733;
+  --sidebar-primary: #c7463b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(27, 40, 57, 0.07);
-  --sidebar-accent-foreground: #1b2839;
-  --sidebar-border: rgba(27, 40, 57, 0.12);
-  --sidebar-ring: rgba(164, 117, 26, 0.5);
-  --scrim-1: rgba(238, 242, 247, 0.80);
-  --scrim-2: rgba(238, 242, 247, 0.58);
-  --scrim-3: rgba(233, 239, 246, 0.70);
-  --scrim-4: rgba(226, 233, 243, 0.88);
-  --vignette: rgba(214, 224, 238, 0.30);
-  /* shine gradient stops for gold text (light: warm polished amber) */
-  --gold-a: #7c5610;
-  --gold-b: #a87c0e;
-  --gold-c: #c89626;
+  --sidebar-accent: rgba(28, 39, 51, 0.07);
+  --sidebar-accent-foreground: #1c2733;
+  --sidebar-border: rgba(28, 39, 51, 0.12);
+  --sidebar-ring: rgba(199, 70, 59, 0.5);
+  --scrim-1: rgba(243, 238, 231, 0.82);
+  --scrim-2: rgba(243, 238, 231, 0.58);
+  --scrim-3: rgba(238, 231, 221, 0.72);
+  --scrim-4: rgba(231, 222, 209, 0.88);
+  --vignette: rgba(214, 203, 186, 0.30);
+  /* shine gradient stops for the wordmark (light: warm polished gold) */
+  --gold-a: #8f6a12;
+  --gold-b: #a8821d;
+  --gold-c: #c79c31;
 }
 
 /* next-themes sets .dark on <html>; keep the dark block after .light */
 .dark {
-  --background: #0b1524;
-  --foreground: #e3ebf4;
-  --card: rgba(16, 28, 44, 0.46);
-  --card-foreground: #e3ebf4;
-  --popover: rgba(12, 22, 36, 0.94);
-  --popover-foreground: #e9f0f8;
-  --primary: #e6b64f;
-  --primary-foreground: #241a05;
-  --primary-hover: #efc366;
-  --secondary: rgba(168, 196, 222, 0.13);
-  --secondary-foreground: #e3ebf4;
-  --muted: rgba(168, 196, 222, 0.10);
-  --muted-foreground: #9fb4c7;
-  --accent: rgba(230, 182, 79, 0.14);
-  --accent-foreground: #f0c56d;
-  --destructive: #ff7a6b;
-  --border: rgba(186, 208, 228, 0.12);
-  --input: rgba(186, 208, 228, 0.14);
-  --ring: rgba(230, 182, 79, 0.55);
-  --chart-1: #e6b64f;
-  --chart-2: #7aa5c4;
-  --chart-3: #9fc3d9;
-  --chart-4: #1f6f78;
-  --chart-5: #d9776b;
-  --sidebar: rgba(16, 28, 44, 0.46);
-  --sidebar-foreground: #e3ebf4;
-  --sidebar-primary: #e6b64f;
-  --sidebar-primary-foreground: #241a05;
-  --sidebar-accent: rgba(168, 196, 222, 0.13);
-  --sidebar-accent-foreground: #e3ebf4;
-  --sidebar-border: rgba(186, 208, 228, 0.12);
-  --sidebar-ring: rgba(230, 182, 79, 0.55);
-  --scrim-1: rgba(6, 13, 22, 0.50);
-  --scrim-2: rgba(6, 13, 22, 0.20);
-  --scrim-3: rgba(5, 11, 18, 0.32);
-  --scrim-4: rgba(4, 9, 16, 0.70);
-  --vignette: rgba(4, 9, 16, 0.32);
-  --gold-a: #e8b64c;
-  --gold-b: #f6d27c;
-  --gold-c: #fff4d4;
+  --background: #071321;
+  --foreground: #f5f6fa;
+  --card: rgba(16, 21, 28, 0.52);
+  --card-foreground: #f5f6fa;
+  --popover: rgba(9, 15, 25, 0.94);
+  --popover-foreground: #f5f6fa;
+  --primary: #ff786f;
+  --primary-foreground: #26100d;
+  --primary-hover: #ff8e87;
+  --secondary: rgba(136, 133, 165, 0.16);
+  --secondary-foreground: #f5f6fa;
+  --muted: rgba(136, 133, 165, 0.10);
+  --muted-foreground: #9b98b5;
+  --accent: rgba(255, 154, 101, 0.16);
+  --accent-foreground: #ff9a65;
+  --destructive: #ff5d54;
+  --border: rgba(255, 194, 165, 0.14);
+  --input: rgba(255, 194, 165, 0.16);
+  --ring: rgba(255, 120, 111, 0.55);
+  --chart-1: #ff786f;
+  --chart-2: #e9cb91;
+  --chart-3: #ff9a65;
+  --chart-4: #26394c;
+  --chart-5: #8885a5;
+  --sidebar: rgba(16, 21, 28, 0.52);
+  --sidebar-foreground: #f5f6fa;
+  --sidebar-primary: #ff786f;
+  --sidebar-primary-foreground: #26100d;
+  --sidebar-accent: rgba(136, 133, 165, 0.16);
+  --sidebar-accent-foreground: #f5f6fa;
+  --sidebar-border: rgba(255, 194, 165, 0.14);
+  --sidebar-ring: rgba(255, 120, 111, 0.55);
+  --scrim-1: rgba(7, 19, 33, 0.56);
+  --scrim-2: rgba(7, 19, 33, 0.26);
+  --scrim-3: rgba(6, 16, 28, 0.38);
+  --scrim-4: rgba(5, 13, 23, 0.74);
+  --vignette: rgba(4, 10, 19, 0.36);
+  --gold-a: #e9cb91;
+  --gold-b: #f6e0b0;
+  --gold-c: #fff6df;
 }
 
 @layer base {
@@ -209,8 +211,8 @@
   }
 
   ::selection {
-    background: rgba(230, 182, 79, 0.9);
-    color: #241a05;
+    background: rgba(255, 120, 111, 0.9);
+    color: #26100d;
   }
 
   /* Slim, quiet scrollbars everywhere */
@@ -222,19 +224,19 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(122, 165, 196, 0.38);
+    background: rgba(136, 133, 165, 0.38);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(230, 182, 79, 0.55);
+    background: rgba(255, 120, 111, 0.55);
     background-clip: content-box;
   }
 }
 
 /* ---------------------------------------------------------------
-   The "moonrise" backdrop — see src/components/hub/backdrop.tsx
+   The "sunset" backdrop — see src/components/hub/backdrop.tsx
    --------------------------------------------------------------- */
 .backdrop-root {
   position: fixed;
@@ -247,9 +249,9 @@
 .backdrop-photo {
   position: absolute;
   inset: -6%;
-  background-image: url('/moonrise.jpg');
+  background-image: url('/sunset.jpg');
   background-size: cover;
-  background-position: center 42%;
+  background-position: center 46%;
   animation: backdrop-drift 90s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -272,8 +274,9 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(34rem 26rem at 84% 12%, rgba(242, 199, 109, 0.15), transparent 68%),
-    radial-gradient(30rem 22rem at 16% 24%, rgba(147, 183, 219, 0.11), transparent 70%);
+    radial-gradient(34rem 26rem at 76% 10%, rgba(255, 154, 101, 0.17), transparent 68%),
+    radial-gradient(30rem 22rem at 18% 18%, rgba(233, 203, 145, 0.12), transparent 70%),
+    radial-gradient(36rem 26rem at 50% 96%, rgba(38, 57, 76, 0.22), transparent 72%);
   animation: backdrop-breathe 16s ease-in-out infinite alternate;
 }
 
@@ -296,38 +299,38 @@
 }
 
 @layer utilities {
-  /* Frosted glass surface — the heart of the Moonrise look */
+  /* Frosted glass surface — the heart of the sunset look */
   .glass {
     @apply border border-black/[0.08] bg-card backdrop-blur-2xl dark:border-white/[0.10];
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 8px 32px rgba(3, 12, 24, 0.35);
+      0 8px 32px rgba(3, 10, 20, 0.38);
   }
   .glass-strong {
     @apply border border-black/[0.08] bg-popover backdrop-blur-2xl dark:border-white/[0.11];
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.07),
-      0 12px 40px rgba(3, 12, 24, 0.45);
+      0 12px 40px rgba(3, 10, 20, 0.48);
   }
   :root:not(.dark) .glass,
   .light .glass {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.5),
-      0 8px 32px rgba(30, 50, 80, 0.14);
+      0 8px 32px rgba(46, 38, 30, 0.14);
   }
   :root:not(.dark) .glass-strong,
   .light .glass-strong {
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.6),
-      0 12px 40px rgba(30, 50, 80, 0.18);
+      0 12px 40px rgba(46, 38, 30, 0.18);
   }
   /* Tinted icon tile */
   .icon-tile {
     @apply flex items-center justify-center rounded-xl;
   }
   /*
-   * Shimmering gold text — a moving specular highlight sweeping across
-   * the calligraphy titles, like moonlight on water.
+   * Champagne-gold text — a moving specular highlight sweeping across the
+   * DNKM wordmark, like sunlight on the clouds.
    */
   .gold-text {
     background: linear-gradient(
@@ -345,7 +348,7 @@
     animation: gold-shine 5.5s linear infinite;
   }
   /*
-   * Polished-gold button — a soft light band periodically sweeps across
+   * Polished-coral button — a soft light band periodically sweeps across
    * the face of the control (metallic sheen). :where() keeps specificity
    * at zero so Tailwind position utilities (e.g. .fixed) still win.
    */
@@ -354,7 +357,7 @@
     overflow: hidden;
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.38),
-      0 2px 14px rgba(230, 182, 79, 0.38);
+      0 2px 14px rgba(255, 120, 111, 0.35);
   }
   :where(.btn-shine)::after {
     content: "";
@@ -375,13 +378,13 @@
     animation: none;
     opacity: 0;
   }
-  /* Your own chat bubble — polished gold bar */
+  /* Your own chat bubble — sunset gradient (coral into warm orange) */
   .bubble-own {
-    background-image: linear-gradient(180deg, #f8dc8e 0%, #e8b64c 100%);
-    color: #241a05;
+    background-image: linear-gradient(160deg, #ff9a65 0%, #ff786f 100%);
+    color: #26100d;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      0 2px 14px rgba(230, 182, 79, 0.26);
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
+      0 2px 14px rgba(255, 120, 111, 0.28);
   }
   /* Animated typing dots */
   .typing-dot {
@@ -392,6 +395,45 @@
   }
   .typing-dot:nth-child(3) {
     animation-delay: 0.32s;
+  }
+  /* Loading skeleton shimmer (file list, previews) */
+  .shimmer {
+    position: relative;
+    overflow: hidden;
+    background: rgba(136, 133, 165, 0.14);
+  }
+  .shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.16) 50%,
+      transparent 100%
+    );
+    animation: shimmer-sweep 1.6s infinite;
+  }
+  /* Gentle float for idle hero icons (upload zone) */
+  .float-soft {
+    animation: float-soft 3.2s ease-in-out infinite;
+  }
+}
+
+@keyframes shimmer-sweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
   }
 }
 
@@ -438,7 +480,9 @@
     scroll-behavior: auto !important;
   }
   .backdrop-photo,
-  .backdrop-glow {
+  .backdrop-glow,
+  .float-soft,
+  .shimmer::after {
     animation: none;
   }
   .gold-text,

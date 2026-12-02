@@ -11,7 +11,7 @@ interface GateProps {
   onUnlocked: () => void
 }
 
-/** App-style icon tile — a golden crescent over silver waves, like the backdrop. */
+/** App-style icon tile — a setting sun over golden waves, like the backdrop. */
 export function AppIcon({ size = 64 }: { size?: number }) {
   return (
     <svg
@@ -19,43 +19,44 @@ export function AppIcon({ size = 64 }: { size?: number }) {
       height={size}
       viewBox="0 0 64 64"
       aria-hidden
-      className="drop-shadow-[0_8px_20px_rgba(230,182,79,0.25)]"
+      className="drop-shadow-[0_8px_20px_rgba(255,120,111,0.25)]"
     >
       <defs>
         <linearGradient id="gate-tile" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#1a3550" />
-          <stop offset="1" stopColor="#0a1828" />
+          <stop offset="0" stopColor="#12233A" />
+          <stop offset="1" stopColor="#071321" />
         </linearGradient>
-        <linearGradient id="gate-moon" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f6d27c" />
-          <stop offset="1" stopColor="#dfa93c" />
+        <linearGradient id="gate-sun" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFC2A5" />
+          <stop offset="0.55" stopColor="#FF9A65" />
+          <stop offset="1" stopColor="#FF786F" />
         </linearGradient>
         <linearGradient id="gate-sheen" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#ffffff" stopOpacity="0.16" />
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </linearGradient>
-        <radialGradient id="gate-moonglow" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#f6d27c" stopOpacity="0.4" />
-          <stop offset="1" stopColor="#f6d27c" stopOpacity="0" />
+        <radialGradient id="gate-sunglow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FF9A65" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#FF9A65" stopOpacity="0" />
         </radialGradient>
       </defs>
       <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#gate-tile)" />
       <rect x="2" y="2" width="60" height="30" rx="15" fill="url(#gate-sheen)" />
-      <circle cx="29" cy="15" r="16" fill="url(#gate-moonglow)" />
-      <path d="M24 4a12 12 0 0 0 18 18 18 18 0 1 1-18-18Z" fill="url(#gate-moon)" />
+      <circle cx="32" cy="25" r="17" fill="url(#gate-sunglow)" />
+      <circle cx="32" cy="25" r="10" fill="url(#gate-sun)" />
       <path
-        d="M13 44c3.7-2.8 7.4-2.8 11.1 0s7.4 2.8 11.1 0 7.4-2.8 11.1 0"
+        d="M12 46c4.2-3.1 8.4-3.1 12.6 0s8.4 3.1 12.6 0 8.4-3.1 12.6 0"
         fill="none"
-        stroke="#bcd4e8"
-        strokeOpacity="0.9"
+        stroke="#E9CB91"
+        strokeOpacity="0.85"
         strokeWidth="3"
         strokeLinecap="round"
       />
       <path
-        d="M19 52c2.9-2.2 5.8-2.2 8.7 0s5.8 2.2 8.7 0 5.8-2.2 8.7 0"
+        d="M18 54c3.4-2.5 6.8-2.5 10.2 0s6.8 2.5 10.2 0 6.8-2.5 10.2 0"
         fill="none"
-        stroke="#bcd4e8"
-        strokeOpacity="0.55"
+        stroke="#8885A5"
+        strokeOpacity="0.6"
         strokeWidth="3"
         strokeLinecap="round"
       />
@@ -120,7 +121,7 @@ export function Gate({ onUnlocked }: GateProps) {
           {/* soft tint inside the gate card */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-primary/[0.06] via-transparent to-transparent"
+            className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-primary/[0.07] via-transparent to-transparent"
           />
 
           <div className="relative mb-7 flex flex-col items-center gap-3.5 text-center">
@@ -133,13 +134,13 @@ export function Gate({ onUnlocked }: GateProps) {
             </motion.div>
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
-                Project DNKM
+                Team DNK
               </p>
-              <h1 className="gold-text mt-2 font-display text-[2.55rem] leading-[1.2]">
-                The Team Locker
+              <h1 className="gold-text mt-2 text-[2.3rem] font-bold leading-[1.2] tracking-[0.08em]">
+                DNKM
               </h1>
               <p className="mt-1.5 text-sm text-muted-foreground">
-                Files and chat for Team DNKM — enter the passcode to get in.
+                Your team&apos;s workspace. Enter the passcode to get in.
               </p>
             </div>
           </div>

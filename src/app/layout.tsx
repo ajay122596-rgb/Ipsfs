@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Great_Vibes } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toaster";
@@ -16,18 +16,11 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-/* Calligraphy display face — the elegant script on the DNKM wordmark */
-const greatVibes = Great_Vibes({
-  variable: "--font-great-vibes",
-  subsets: ["latin"],
-  weight: "400",
-});
-
 export const metadata: Metadata = {
-  title: "Project DNKM — File Hub & Live Chat",
+  title: "DNKM — Team File Hub & Live Chat",
   description:
-    "Project DNKM's private hub — share files with notes, chat live, open it from anywhere.",
-  keywords: ["file sharing", "group hub", "school project", "IP project", "DNKM", "Project DNKM"],
+    "DNKM is Team DNK's private workspace — share files with notes, chat live, open it from anywhere.",
+  keywords: ["file sharing", "group hub", "DNKM", "Team DNK", "team workspace"],
 };
 
 export default function RootLayout({
@@ -38,7 +31,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${greatVibes.variable} antialiased text-foreground`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased text-foreground`}
       >
         <ThemeProvider
           attribute="class"

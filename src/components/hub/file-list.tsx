@@ -7,14 +7,12 @@ import {
   CalendarDays,
   Download,
   Eye,
-  FileCode2,
-  FileImage,
-  FileSpreadsheet,
-  FileText,
-  File as FileIcon,
   Inbox,
+  LayoutGrid,
+  List,
   Loader2,
   NotebookPen,
+  SearchX,
   Trash2,
   User,
 } from 'lucide-react'
@@ -40,6 +38,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
+import { kindMetaFor } from '@/components/hub/file-kind'
 import {
   type HubFile,
   apiFetch,
@@ -58,6 +57,7 @@ interface FileListProps {
 }
 
 type SortKey = 'newest' | 'oldest' | 'largest' | 'name'
+type ViewMode = 'grid' | 'list'
 
 const SORT_LABELS: Record<SortKey, string> = {
   newest: 'Newest first',
@@ -66,14 +66,30 @@ const SORT_LABELS: Record<SortKey, string> = {
   name: 'Name A–Z',
 }
 
-function iconFor(name: string) {
-  const ext = getExtension(name)
-  if (['py', 'js', 'ts', 'tsx', 'jsx', 'sql', 'json', 'html', 'css', 'c', 'cpp', 'java', 'sh'].includes(ext))
-    return FileCode2
-  if (['csv', 'xlsx', 'xls'].includes(ext)) return FileSpreadsheet
-  if (['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'].includes(ext)) return FileImage
-  if (['txt', 'md', 'pdf', 'doc', 'docx'].includes(ext)) return FileText
-  return FileIcon
+function FileSkeletons() {
+  return (
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+      {[0, 1, 2].map((i) => (
+        <li
+          key={i}
+          className="flex flex-col gap-3 rounded-2xl border border-black/[0.05] bg-white/45 p-4 dark:border-white/[0.07] dark:bg-white/[0.03]"
+        >
+          <div className="flex items-center gap-3">
+            <div className="shimmer h-10 w-10 shrink-0 rounded-xl" />
+            <div className="flex-1 space-y-2">
+              <div className="shimmer h-3.5 w-3/4 rounded-md" />
+              <div className="shimmer h-2.5 w-1/2 rounded-md" />
+            </div>
+          </div>
+          <div className="shimmer h-2.5 w-2/3 rounded-md" />
+          <div className="flex items-center justify-between">
+            <div className="shimmer h-2.5 w-24 rounded-md" />
+            <div className="shimmer h-2.5 w-16 rounded-md" />
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
 }
 
 export function FileList({
@@ -87,6 +103,7 @@ export function FileList({
   const [query, setQuery] = useState('')
   const [sort, setSort] = useState<SortKey>('newest')
   const [typeFilter, setTypeFilter] = useState<string>('all')
+  const [view, setView] = useState<ViewMode>('grid')
   const [deleting, setDeleting] = useState<HubFile | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
 
@@ -176,6 +193,13 @@ export function FileList({
     }
   }
 
+  const chipClass = (active: boolean) =>
+    `rounded-full border px-3 py-1 text-[11px] font-medium transition-all active:scale-95 ${
+      active
+        ? 'border-transparent bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+        : 'border-black/[0.08] bg-white/50 text-muted-foreground backdrop-blur-xl hover:bg-white/80 dark:border-white/[0.10] dark:bg-white/[0.05] dark:hover:bg-white/[0.10]'
+    }`
+
   return (
     <section
       aria-label="Shared files"
@@ -198,7 +222,7 @@ export function FileList({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search files"
-            className="h-9 rounded-xl bg-white/60 backdrop-blur-xl sm:max-w-56 dark:bg-white/[0.05]"
+            className="h-9 rounded-xl bg-white/60 backdrop-blur-xl transition-shadow focus-visible:shadow-[0_0_0_3px_rgba(255,120,111,0.12)] sm:max-w-56 dark:bg-white/[0.05]"
           />
           <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
             <SelectTrigger
@@ -215,6 +239,38 @@ export function FileList({
               ))}
             </SelectContent>
           </Select>
+          <div
+            role="group"
+            aria-label="Toggle layout"
+            className="flex items-center rounded-xl border border-black/[0.08] bg-white/60 p-0.5 backdrop-blur-xl dark:border-white/[0.10] dark:bg-white/[0.05]"
+          >
+            <button
+              type="button"
+              onClick={() => setView('grid')}
+              aria-label="Grid view"
+              aria-pressed={view === 'grid'}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
+                view === 'grid'
+                  ? 'bg-primary/15 text-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <LayoutGrid className="h-4 w-4" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => setView('list')}
+              aria-label="List view"
+              aria-pressed={view === 'list'}
+              className={`flex h-8 w-8 items-center justify-center rounded-lg transition-all ${
+                view === 'list'
+                  ? 'bg-primary/15 text-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <List className="h-4 w-4" aria-hidden />
+            </button>
+          </div>
         </div>
       </div>
 
@@ -228,11 +284,7 @@ export function FileList({
             type="button"
             onClick={() => setTypeFilter('all')}
             aria-pressed={typeFilter === 'all'}
-            className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-all active:scale-95 ${
-              typeFilter === 'all'
-                ? 'border-transparent bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
-                : 'border-black/[0.08] bg-white/50 text-muted-foreground backdrop-blur-xl hover:bg-white/80 dark:border-white/[0.10] dark:bg-white/[0.05] dark:hover:bg-white/[0.10]'
-            }`}
+            className={chipClass(typeFilter === 'all')}
           >
             All
           </button>
@@ -242,11 +294,7 @@ export function FileList({
               type="button"
               onClick={() => setTypeFilter(ext)}
               aria-pressed={typeFilter === ext}
-              className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-all active:scale-95 ${
-                typeFilter === ext
-                  ? 'border-transparent bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
-                  : 'border-black/[0.08] bg-white/50 text-muted-foreground backdrop-blur-xl hover:bg-white/80 dark:border-white/[0.10] dark:bg-white/[0.05] dark:hover:bg-white/[0.10]'
-              }`}
+              className={chipClass(typeFilter === ext)}
             >
               .{ext}
               <span className="ml-1 opacity-60">{count}</span>
@@ -256,14 +304,21 @@ export function FileList({
       )}
 
       {loading ? (
-        <div className="flex items-center justify-center gap-2 py-12 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
-          <span className="text-sm">Loading files…</span>
-        </div>
+        <FileSkeletons />
       ) : filtered.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-black/[0.04] dark:bg-white/[0.06]">
-            <Inbox className="h-6 w-6 text-muted-foreground" aria-hidden />
+        <div className="flex flex-col items-center gap-3 py-14 text-center">
+          <div className="relative flex h-16 w-16 items-center justify-center">
+            <span
+              aria-hidden
+              className="absolute inset-0 rounded-full bg-[radial-gradient(60%_60%_at_50%_50%,rgba(255,120,111,0.16),transparent_70%)]"
+            />
+            <span className="icon-tile relative h-12 w-12 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06]">
+              {files.length === 0 ? (
+                <Inbox className="h-6 w-6 text-muted-foreground" aria-hidden />
+              ) : (
+                <SearchX className="h-6 w-6 text-muted-foreground" aria-hidden />
+              )}
+            </span>
           </div>
           <p className="text-sm font-medium">
             {files.length === 0
@@ -277,10 +332,16 @@ export function FileList({
           </p>
         </div>
       ) : (
-        <ul className="flex flex-col gap-3">
+        <ul
+          className={
+            view === 'grid'
+              ? 'grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3'
+              : 'flex flex-col gap-3'
+          }
+        >
           <AnimatePresence initial={false} mode="popLayout">
             {filtered.map((file) => {
-              const Icon = iconFor(file.name)
+              const meta = kindMetaFor(file.name)
               return (
                 <motion.li
                   key={file.id}
@@ -293,56 +354,70 @@ export function FileList({
                     ease: 'easeOut',
                     layout: { duration: 0.25 },
                   }}
-                  className="group flex flex-col gap-3 rounded-2xl border border-black/[0.05] bg-white/45 p-3 backdrop-blur-xl transition-colors hover:border-primary/30 dark:border-white/[0.07] dark:bg-white/[0.03] sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+                  className={`group rounded-2xl border border-black/[0.05] bg-white/45 p-3 backdrop-blur-xl transition-all hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-[0_10px_30px_rgba(7,19,33,0.18)] dark:border-white/[0.07] dark:bg-white/[0.03] sm:dark:hover:shadow-[0_10px_30px_rgba(0,0,0,0.4)] ${
+                    view === 'list'
+                      ? 'flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4'
+                      : 'flex flex-col gap-3 sm:flex-col'
+                  }`}
                 >
-                  <div className="icon-tile h-10 w-10 shrink-0 bg-primary/10">
-                    <Icon className="h-5 w-5 text-primary" aria-hidden />
+                  <div
+                    className={`flex items-center gap-3 ${
+                      view === 'list' ? 'sm:min-w-0 sm:flex-1' : ''
+                    }`}
+                  >
+                    <span className={`icon-tile h-10 w-10 shrink-0 ${meta.tile}`}>
+                      <meta.Icon className="h-5 w-5" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <p
+                          className="max-w-full truncate text-sm font-medium"
+                          title={file.name}
+                        >
+                          {file.name}
+                        </p>
+                        <Badge
+                          variant="secondary"
+                          className="rounded-full text-[10px]"
+                        >
+                          {formatBytes(file.size)}
+                        </Badge>
+                        <Badge
+                          variant="outline"
+                          className="rounded-full text-[10px] uppercase"
+                        >
+                          .{getExtension(file.name) || 'file'}
+                        </Badge>
+                      </div>
+                      {file.note ? (
+                        <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+                          <NotebookPen
+                            className="mt-0.5 h-3 w-3 shrink-0"
+                            aria-hidden
+                          />
+                          <span className="min-w-0 break-words">{file.note}</span>
+                        </p>
+                      ) : (
+                        <p className="mt-1 text-xs italic text-muted-foreground/60">
+                          No note
+                        </p>
+                      )}
+                    </div>
                   </div>
 
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <p
-                        className="max-w-full truncate text-sm font-medium"
-                        title={file.name}
-                      >
-                        {file.name}
-                      </p>
-                      <Badge
-                        variant="secondary"
-                        className="rounded-full text-[10px]"
-                      >
-                        {formatBytes(file.size)}
-                      </Badge>
-                      <Badge
-                        variant="outline"
-                        className="rounded-full text-[10px]"
-                      >
-                        .{getExtension(file.name) || 'file'}
-                      </Badge>
-                    </div>
-                    {file.note ? (
-                      <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
-                        <NotebookPen
-                          className="mt-0.5 h-3 w-3 shrink-0"
-                          aria-hidden
-                        />
-                        <span className="min-w-0 break-words">{file.note}</span>
-                      </p>
-                    ) : (
-                      <p className="mt-1 text-xs italic text-muted-foreground/60">
-                        No note
-                      </p>
-                    )}
-                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-                      <span className="flex items-center gap-1">
-                        <User className="h-3 w-3" aria-hidden />
-                        {file.uploader}
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <CalendarDays className="h-3 w-3" aria-hidden />
-                        {format(parseISO(file.createdAt), 'd MMM yyyy, h:mm a')}
-                      </span>
-                    </p>
+                  <div
+                    className={`flex items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground ${
+                      view === 'list' ? 'sm:py-0' : 'pt-0'
+                    }`}
+                  >
+                    <span className="flex items-center gap-1">
+                      <User className="h-3 w-3" aria-hidden />
+                      {file.uploader}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <CalendarDays className="h-3 w-3" aria-hidden />
+                      {format(parseISO(file.createdAt), 'd MMM yyyy, h:mm a')}
+                    </span>
                   </div>
 
                   <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
@@ -402,7 +477,7 @@ export function FileList({
                   <span className="font-medium text-foreground">
                     {deleting.name}
                   </span>{' '}
-                  will be removed for everyone. This can't be undone.
+                  will be removed for everyone. This can&apos;t be undone.
                 </>
               )}
             </AlertDialogDescription>

@@ -31,6 +31,48 @@ const sectionAnim = (delay: number) => ({
   transition: { duration: 0.4, delay, ease: 'easeOut' as const },
 })
 
+/** The DNKM brand mark — a setting sun over mountain waves. */
+function BrandMark({ size = 40 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
+      <defs>
+        <linearGradient id="bm-tile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#12233A" />
+          <stop offset="1" stopColor="#071321" />
+        </linearGradient>
+        <linearGradient id="bm-sun" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FFC2A5" />
+          <stop offset="0.55" stopColor="#FF9A65" />
+          <stop offset="1" stopColor="#FF786F" />
+        </linearGradient>
+        <radialGradient id="bm-glow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FF9A65" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#FF9A65" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#bm-tile)" />
+      <circle cx="32" cy="25" r="17" fill="url(#bm-glow)" />
+      <circle cx="32" cy="25" r="10" fill="url(#bm-sun)" />
+      <path
+        d="M12 46c4.2-3.1 8.4-3.1 12.6 0s8.4 3.1 12.6 0 8.4-3.1 12.6 0"
+        fill="none"
+        stroke="#E9CB91"
+        strokeOpacity="0.85"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M18 54c3.4-2.5 6.8-2.5 10.2 0s6.8 2.5 10.2 0 6.8-2.5 10.2 0"
+        fill="none"
+        stroke="#8885A5"
+        strokeOpacity="0.6"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
+}
+
 export default function Home() {
   const { toast } = useToast()
   const isMobile = useIsMobile()
@@ -48,6 +90,16 @@ export default function Home() {
     () => files.reduce((sum, f) => sum + (f.size || 0), 0),
     [files]
   )
+
+  const latestUploadAt = useMemo(() => {
+    let latest: string | null = null
+    for (const f of files) {
+      if (!latest || +parseISOish(f.createdAt) > +parseISOish(latest)) {
+        latest = f.createdAt
+      }
+    }
+    return latest
+  }, [files])
 
   const handleUnauthorized = useCallback(() => {
     clearCode()
@@ -153,50 +205,19 @@ export default function Home() {
         >
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 shrink-0">
-              {/* small brand tile — golden crescent over silver waves */}
-              <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden>
-                <defs>
-                  <linearGradient id="hdr-tile" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#1a3550" />
-                    <stop offset="1" stopColor="#0a1828" />
-                  </linearGradient>
-                  <linearGradient id="hdr-moon" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#f6d27c" />
-                    <stop offset="1" stopColor="#dfa93c" />
-                  </linearGradient>
-                </defs>
-                <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#hdr-tile)" />
-                <path d="M24 4a12 12 0 0 0 18 18 18 18 0 1 1-18-18Z" fill="url(#hdr-moon)" />
-                <path
-                  d="M13 44c3.7-2.8 7.4-2.8 11.1 0s7.4 2.8 11.1 0 7.4-2.8 11.1 0"
-                  fill="none"
-                  stroke="#bcd4e8"
-                  strokeOpacity="0.9"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M19 52c2.9-2.2 5.8-2.2 8.7 0s5.8 2.2 8.7 0 5.8-2.2 8.7 0"
-                  fill="none"
-                  stroke="#bcd4e8"
-                  strokeOpacity="0.55"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-              </svg>
+              <BrandMark size={40} />
             </div>
             <div>
               <h1 className="flex items-baseline gap-2.5">
-                <span className="gold-text font-display text-[1.7rem] leading-[1.25]">
-                  Project DNKM
+                <span className="gold-text text-[1.55rem] font-bold leading-[1.25] tracking-[0.08em]">
+                  DNKM
                 </span>
                 <span className="rounded-full border border-primary/25 bg-primary/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-widest text-accent-foreground">
-                  Team DNKM
+                  Team DNK
                 </span>
               </h1>
               <p className="mt-1 text-xs text-muted-foreground">
-                Keep files here, open them from anywhere — no more pendrive
-                chaos.
+                Your team&apos;s workspace. Every file, organized and accessible.
               </p>
             </div>
           </div>
@@ -234,7 +255,11 @@ export default function Home() {
           </div>
         </motion.header>
 
-        <Hero fileCount={files.length} storageBytes={storageBytes} />
+        <Hero
+          fileCount={files.length}
+          storageBytes={storageBytes}
+          latestUploadAt={latestUploadAt}
+        />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
           <div className="flex min-w-0 flex-col gap-6">
@@ -270,8 +295,8 @@ export default function Home() {
 
       <footer className="mt-auto border-t border-black/[0.06] bg-white/35 backdrop-blur-xl dark:border-white/[0.06] dark:bg-white/[0.02]">
         <div className="container mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-1 px-4 py-4 text-center text-xs text-muted-foreground sm:flex-row sm:text-left">
-          <p>Project DNKM — files and chat in one place.</p>
-          <p>Keep the pendrive as backup anyway.</p>
+          <p>DNKM — your team&apos;s file space and chat.</p>
+          <p>Built for Team DNK.</p>
         </div>
       </footer>
 
@@ -282,7 +307,7 @@ export default function Home() {
             size="icon"
             aria-label="Open group chat"
             onClick={openMobileChat}
-            className="btn-shine fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full shadow-[0_10px_30px_rgba(230,182,79,0.45)]"
+            className="btn-shine fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full shadow-[0_10px_30px_rgba(255,120,111,0.45)]"
           >
             <MessageCircle className="h-6 w-6" aria-hidden />
             {hasUnread && (
@@ -329,4 +354,10 @@ export default function Home() {
       />
     </>
   )
+}
+
+/** Tolerant ISO-ish date parse (no date-fns import needed at page level). */
+function parseISOish(v: string): number {
+  const t = Date.parse(v)
+  return Number.isNaN(t) ? 0 : t
 }

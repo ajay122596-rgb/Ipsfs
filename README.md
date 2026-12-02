@@ -1,8 +1,9 @@
-# Project DNKM — File Hub & Live Chat
+# DNKM — Team File Hub & Live Chat
 
-The team's private hub: share files with notes, chat live, open everything
-from anywhere — no more pendrive chaos. Built with Next.js, Tailwind, and
-Prisma; deployed on Vercel with a "moonrise" glass UI.
+DNKM is Team DNK's private workspace: share files with notes, chat live,
+open everything from anywhere — no more pendrive chaos. Built with Next.js,
+Tailwind, and Prisma; deployed on Vercel with a cinematic sunset glass UI
+over the team's landscape artwork.
 
 ## Setup (one time, required)
 

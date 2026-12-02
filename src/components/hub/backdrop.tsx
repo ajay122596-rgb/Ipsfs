@@ -1,13 +1,13 @@
 /**
- * The "moonrise" backdrop: the team's night-lake photo (crescent moon over
- * snowy peaks, golden light on still water) fixed behind the whole app.
+ * The "sunset" backdrop: the team's landscape artwork (glowing sun over
+ * misty mountains and a pagoda) fixed behind the whole app.
  *
  * Layers, back to front:
- *  1. the photo itself, drifting with a very slow Ken Burns pan
- *  2. a theme-aware scrim — deep midnight in dark mode, pale dawn mist in
- *     light mode — so frosted glass panels and text stay readable
- *  3. a soft golden bloom near the radiant peak + a cool moonlight wash
- *     over the sky, gently breathing
+ *  1. the artwork itself, drifting with a very slow Ken Burns pan
+ *  2. a theme-aware scrim — deep midnight navy in dark mode, pale warm
+ *     haze in light mode — so frosted glass panels and text stay readable
+ *  3. soft sunset glows: warm orange near the sun, a champagne wash over
+ *     the sky and a cool slate-blue mist along the ground, gently breathing
  *
  * Pure CSS animation (respects prefers-reduced-motion) and no client JS,
  * so it renders identically on the server and shows through on every

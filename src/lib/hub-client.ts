@@ -127,20 +127,53 @@ export function getLanguage(name: string): string | undefined {
   return LANGUAGE_MAP[getExtension(name)]
 }
 
+/** Visual family a file belongs to — drives icons and accent colors. */
+export type FileKind =
+  | 'code'
+  | 'sheet'
+  | 'image'
+  | 'text'
+  | 'archive'
+  | 'other'
+
+const CODE_EXTENSIONS = new Set([
+  'py', 'js', 'jsx', 'ts', 'tsx', 'sql', 'json', 'html', 'htm', 'css',
+  'xml', 'c', 'cpp', 'h', 'java', 'sh', 'yml', 'yaml', 'r', 'go', 'rs',
+  'php', 'swift', 'kt', 'ipynb', 'toml', 'ini', 'env',
+])
+const SHEET_EXTENSIONS = new Set(['csv', 'xlsx', 'xls', 'tsv', 'ods'])
+const IMAGE_EXTENSIONS = new Set([
+  'png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'bmp', 'heic',
+])
+const TEXT_EXTENSIONS_DOC = new Set([
+  'txt', 'md', 'pdf', 'doc', 'docx', 'rtf', 'ppt', 'pptx',
+])
+const ARCHIVE_EXTENSIONS = new Set(['zip', 'rar', '7z', 'tar', 'gz', 'bz2'])
+
+export function fileKindFor(name: string): FileKind {
+  const ext = getExtension(name)
+  if (CODE_EXTENSIONS.has(ext)) return 'code'
+  if (SHEET_EXTENSIONS.has(ext)) return 'sheet'
+  if (IMAGE_EXTENSIONS.has(ext)) return 'image'
+  if (TEXT_EXTENSIONS_DOC.has(ext)) return 'text'
+  if (ARCHIVE_EXTENSIONS.has(ext)) return 'archive'
+  return 'other'
+}
+
 /**
- * Night-lake avatar colors (deterministic per name — midnight wave, steel
- * blue, moonstone, ice, dusk gold, coral, deep teal, slate). Literal
- * strings for Tailwind's scanner.
+ * Sunset avatar colors (deterministic per name — coral, burnt orange,
+ * champagne gold, emerald, slate blue, dusk indigo, lavender, deep teal).
+ * Literal strings for Tailwind's scanner.
  */
 const AVATAR_CLASSES = [
-  'bg-[#1f4a73]',
-  'bg-[#2e6a8e]',
-  'bg-[#4d7fa3]',
-  'bg-[#7a9cb5]',
-  'bg-[#c9973d]',
-  'bg-[#cf6a5d]',
-  'bg-[#3f7d8c]',
-  'bg-[#5d8493]',
+  'bg-[#FF786F]',
+  'bg-[#E07A3F]',
+  'bg-[#C9A53D]',
+  'bg-[#12B886]',
+  'bg-[#2E6A8E]',
+  'bg-[#1F4460]',
+  'bg-[#6B6795]',
+  'bg-[#0F766E]',
 ]
 
 export function avatarClassFor(name: string): string {

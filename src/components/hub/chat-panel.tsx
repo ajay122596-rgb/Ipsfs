@@ -6,16 +6,21 @@ import { AnimatePresence, motion } from 'framer-motion'
 import {
   ArrowDown,
   Check,
+  CheckCircle2,
+  Clock3,
+  Copy,
   Loader2,
   MessageCircle,
   MessagesSquare,
   Pencil,
   Send,
+  Smile,
   Trash2,
   X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
 import {
   avatarClassFor,
   getClientId,
@@ -66,6 +71,12 @@ interface ChatPanelProps {
 
 const FAST_MS = 1000
 const SLOW_MS = 4000
+
+const QUICK_EMOJI = [
+  '👍', '🔥', '🎉', '😂', '😅', '😮', '❤️', '✨',
+  '🙏', '👀', '🤝', '💪', '✅', '⚡', '🚀', '🌙',
+  '⭐', '☕',
+]
 
 function msgTime(m: AnyMessage): Date {
   return new Date(m.createdAt)
@@ -125,8 +136,13 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
   const [editingId, setEditingId] = useState<string | null>(null)
   const [editDraft, setEditDraft] = useState('')
   const [savingEdit, setSavingEdit] = useState(false)
+  // emoji quick-picker
+  const [emojiOpen, setEmojiOpen] = useState(false)
+  // transient "copied" feedback per message id
+  const [copiedId, setCopiedId] = useState<string | null>(null)
 
   const scrollRef = useRef<HTMLDivElement>(null)
+  const composerRef = useRef<HTMLTextAreaElement>(null)
   const atBottomRef = useRef(true)
   const myNameRef = useRef(myName)
   const typingRef = useRef(false)
@@ -357,6 +373,14 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
     }
   }, [messages, typingNames])
 
+  // auto-expanding composer: grow with content, cap at ~5 lines
+  useEffect(() => {
+    const el = composerRef.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${Math.min(el.scrollHeight, 120)}px`
+  }, [input])
+
   function handleScroll() {
     const el = scrollRef.current
     if (!el) return
@@ -467,6 +491,7 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
       pending: true,
     }
     setInput('')
+    setEmojiOpen(false)
     setMessages((prev) => [...prev, tmp].slice(-400))
     setSending(true)
     try {
@@ -582,6 +607,22 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
     setEditDraft('')
   }
 
+  async function copyMessage(m: ChatMessage) {
+    try {
+      await navigator.clipboard.writeText(m.text)
+      setCopiedId(m.id)
+      window.setTimeout(() => setCopiedId((c) => (c === m.id ? null : c)), 1200)
+    } catch {
+      setChatError("Couldn't copy — select the text instead.")
+    }
+  }
+
+  function insertEmoji(emoji: string) {
+    setInput((prev) => (prev + emoji).slice(0, 1000))
+    markTyping()
+    composerRef.current?.focus()
+  }
+
   return (
     <div className="glass relative flex h-full min-h-0 flex-col rounded-3xl">
       <div className="flex items-center justify-between gap-2 border-b border-black/[0.06] px-4 py-3 dark:border-white/[0.07]">
@@ -590,6 +631,23 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             DNKM Chat
           </h2>
+          {joined && online.length > 0 && (
+            <span
+              className="hidden items-center -space-x-1.5 sm:flex"
+              title={`Online: ${online.join(', ')}`}
+            >
+              {online.slice(0, 3).map((name) => (
+                <span
+                  key={name}
+                  className={`flex items-center justify-center rounded-full text-[8px] font-bold text-white ring-2 ring-background ${avatarClassFor(name)}`}
+                  style={{ width: 18, height: 18 }}
+                  aria-label={name}
+                >
+                  {initialsFor(name)}
+                </span>
+              ))}
+            </span>
+          )}
         </div>
         <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
           {editingName ? (
@@ -612,7 +670,7 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
               onClick={startEditName}
               aria-label="Change your chat name"
               title="Change your name"
-              className="flex max-w-28 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-primary transition-all hover:bg-primary/20 active:scale-95"
+              className="flex max-w-28 items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-accent-foreground transition-all hover:bg-primary/20 active:scale-95"
             >
               <span className="truncate text-[11px] font-medium">
                 {myName || 'Name?'}
@@ -640,7 +698,7 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
           <div>
             <p className="text-sm font-medium">Pick a chat name</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              That's what everyone will see in the chat.
+              That&apos;s what everyone will see in the chat.
             </p>
           </div>
           <div className="flex w-full max-w-60 flex-col gap-2">
@@ -685,7 +743,7 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
                 />
                 <p className="text-sm font-medium">No messages yet</p>
                 <p className="text-xs text-muted-foreground">
-                  Say hi — plan who's doing which part.
+                  Say hi — plan who&apos;s doing which part.
                 </p>
               </div>
             )}
@@ -767,10 +825,22 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
                             {msg.name}
                           </span>
                         )}
-                        <span className="text-[10px] text-muted-foreground/60">
+                        <span className="flex items-center gap-1 text-[10px] text-muted-foreground/60">
                           {format(msgTime(msg), 'h:mm a')}
                           {msg.editedAt && (
-                            <span className="ml-1 italic">· edited</span>
+                            <span className="italic">· edited</span>
+                          )}
+                          {own && (
+                            <span
+                              title={msg.pending ? 'Sending…' : 'Sent'}
+                              aria-hidden
+                            >
+                              {msg.pending ? (
+                                <Clock3 className="h-3 w-3 animate-pulse" />
+                              ) : (
+                                <Check className="h-3 w-3 text-primary/70" />
+                              )}
+                            </span>
                           )}
                         </span>
                       </div>
@@ -778,6 +848,19 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
                         {!own && <Avatar name={msg.name} />}
                         {own && !msg.pending && (
                           <>
+                            <button
+                              type="button"
+                              onClick={() => void copyMessage(msg)}
+                              aria-label="Copy message text"
+                              title="Copy"
+                              className="shrink-0 text-muted-foreground/50 transition hover:text-primary max-md:opacity-60 md:opacity-0 md:focus-visible:opacity-100 md:group-hover:opacity-100"
+                            >
+                              {copiedId === msg.id ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" aria-hidden />
+                              ) : (
+                                <Copy className="h-3.5 w-3.5" aria-hidden />
+                              )}
+                            </button>
                             <button
                               type="button"
                               onClick={() => startEditMessage(msg)}
@@ -863,39 +946,87 @@ export function ChatPanel({ onActivity, active = true }: ChatPanelProps) {
               variant="secondary"
               aria-label="Jump to latest messages"
               onClick={jumpToLatest}
-              className="absolute bottom-20 right-6 z-10 h-9 w-9 rounded-full shadow-md"
+              className="absolute bottom-24 right-6 z-10 h-9 w-9 rounded-full shadow-md"
             >
               <ArrowDown className="h-4 w-4" aria-hidden />
             </Button>
           )}
 
-          <div className="flex items-center gap-2 border-t border-black/[0.06] p-3 dark:border-white/[0.07]">
-            <Input
-              placeholder={joined ? 'Type a message…' : 'Connecting…'}
-              value={input}
-              onChange={(e) => {
-                setInput(e.target.value)
-                if (joined) markTyping()
-              }}
-              onKeyDown={(e) => e.key === 'Enter' && !e.shiftKey && handleSend()}
-              maxLength={1000}
-              disabled={!joined}
-              aria-label="Chat message input"
-              className="h-10 rounded-xl bg-white/60 backdrop-blur-xl dark:bg-white/[0.05]"
-            />
-            <Button
-              size="icon"
-              aria-label="Send message"
-              disabled={!joined || !input.trim()}
-              onClick={handleSend}
-              className="btn-shine h-10 w-10 shrink-0 rounded-xl"
-            >
-              {sending ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <Send className="h-4 w-4" aria-hidden />
+          <div className="relative border-t border-black/[0.06] p-3 dark:border-white/[0.07]">
+            <AnimatePresence>
+              {emojiOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                  transition={{ duration: 0.16 }}
+                  role="group"
+                  aria-label="Quick emoji"
+                  className="glass-strong absolute bottom-[calc(100%+0.5rem)] left-3 z-10 grid w-56 grid-cols-6 gap-1 rounded-2xl p-2"
+                >
+                  {QUICK_EMOJI.map((emoji) => (
+                    <button
+                      key={emoji}
+                      type="button"
+                      onClick={() => insertEmoji(emoji)}
+                      className="flex h-8 w-8 items-center justify-center rounded-lg text-lg transition-transform hover:scale-110 active:scale-95"
+                      aria-label={`Insert ${emoji}`}
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </motion.div>
               )}
-            </Button>
+            </AnimatePresence>
+
+            <div className="flex items-end gap-2">
+              <Button
+                size="icon"
+                variant="ghost"
+                aria-label={emojiOpen ? 'Close emoji picker' : 'Open emoji picker'}
+                aria-pressed={emojiOpen}
+                disabled={!joined}
+                onClick={() => setEmojiOpen((o) => !o)}
+                className={`h-10 w-10 shrink-0 rounded-xl ${
+                  emojiOpen ? 'bg-primary/15 text-primary' : 'text-muted-foreground'
+                }`}
+              >
+                <Smile className="h-4 w-4" aria-hidden />
+              </Button>
+              <Textarea
+                ref={composerRef}
+                rows={1}
+                placeholder={joined ? 'Message your team…' : 'Connecting…'}
+                value={input}
+                onChange={(e) => {
+                  setInput(e.target.value)
+                  if (joined) markTyping()
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    handleSend()
+                  }
+                }}
+                maxLength={1000}
+                disabled={!joined}
+                aria-label="Chat message input"
+                className="max-h-30 min-h-10 flex-1 resize-none rounded-xl bg-white/60 px-3 py-2.5 text-sm backdrop-blur-xl dark:bg-white/[0.05]"
+              />
+              <Button
+                size="icon"
+                aria-label="Send message"
+                disabled={!joined || !input.trim()}
+                onClick={handleSend}
+                className="btn-shine h-10 w-10 shrink-0 rounded-xl"
+              >
+                {sending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                ) : (
+                  <Send className="h-4 w-4" aria-hidden />
+                )}
+              </Button>
+            </div>
           </div>
         </>
       )}

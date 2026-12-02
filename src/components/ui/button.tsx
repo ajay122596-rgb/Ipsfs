@@ -9,9 +9,10 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Polished moonbeam-gold pill with a subtle top highlight
+        // Sunset-coral pill with a subtle top highlight — follows the
+        // theme tokens so it adapts to dark & light automatically
         default:
-          "bg-gradient-to-b from-[#f8dc8e] to-[#e8b64c] text-[#241a05] shadow-[inset_0_1px_0_rgba(255,255,255,0.4),0_1px_2px_rgba(3,20,28,0.18)] hover:brightness-[1.06]",
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_1px_2px_rgba(20,8,6,0.24)] hover:bg-primary-hover",
         destructive:
           "bg-destructive text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(0,0,0,0.08)] hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/70 dark:hover:bg-destructive",
         // frosted glass outline button

@@ -1,11 +1,11 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { upload } from '@vercel/blob/client'
 import {
+  CheckCircle2,
   CloudUpload,
-  File as FileIcon,
   Loader2,
   NotebookPen,
   Upload,
@@ -16,8 +16,10 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
+import { kindMetaFor } from '@/components/hub/file-kind'
 import {
   MAX_FILE_MB,
+  getExtension,
   formatBytes,
   getUploaderName,
   saveUploaderName,
@@ -38,6 +40,7 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
   const [uploading, setUploading] = useState(false)
   const [progress, setProgress] = useState(0)
   const [blobMode, setBlobMode] = useState(false)
+  const [justUploaded, setJustUploaded] = useState(false)
 
   useEffect(() => {
     setUploader(getUploaderName())
@@ -135,6 +138,9 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
       setFile(null)
       setNote('')
       if (inputRef.current) inputRef.current.value = ''
+      // brief success flourish before the list refreshes
+      setJustUploaded(true)
+      window.setTimeout(() => setJustUploaded(false), 1800)
       onUploaded()
     } catch {
       toast({
@@ -153,6 +159,8 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
     window.location.reload()
   }
 
+  const meta = file ? kindMetaFor(file.name) : null
+
   return (
     <section
       aria-label="Upload files"
@@ -163,6 +171,9 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
         <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
           Upload
         </h2>
+        <span className="ml-auto hidden text-[11px] text-muted-foreground sm:block">
+          Up to {effectiveMaxMb} MB · any file type
+        </span>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -182,12 +193,26 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
           onDrop={handleDrop}
           animate={{ scale: dragOver ? 1.02 : 1 }}
           transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-          className={`flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          className={`relative flex min-h-44 cursor-pointer flex-col items-center justify-center gap-2.5 rounded-2xl border-2 border-dashed p-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             dragOver
-              ? 'border-primary bg-primary/[0.07]'
+              ? 'border-primary bg-primary/[0.08]'
               : 'border-black/15 bg-white/40 hover:border-primary/50 hover:bg-primary/[0.04] dark:border-white/[0.14] dark:bg-white/[0.03] dark:hover:border-primary/50'
           }`}
         >
+          {/* warm halo while a file hovers over the zone */}
+          <AnimatePresence>
+            {dragOver && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.25 }}
+                aria-hidden
+                className="pointer-events-none absolute inset-0 rounded-2xl bg-[radial-gradient(60%_60%_at_50%_50%,rgba(255,120,111,0.16),transparent_70%)]"
+              />
+            )}
+          </AnimatePresence>
+
           <input
             ref={inputRef}
             type="file"
@@ -195,41 +220,77 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
             aria-label="File input"
             onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
           />
-          {file ? (
-            <div className="flex w-full items-center gap-3 rounded-xl bg-black/[0.04] p-3 text-left dark:bg-white/[0.06]">
-              <FileIcon className="h-8 w-8 shrink-0 text-primary" aria-hidden />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{file.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {formatBytes(file.size)}
-                </p>
-              </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label="Remove selected file"
-                onClick={(e) => {
-                  e.stopPropagation()
-                  setFile(null)
-                  if (inputRef.current) inputRef.current.value = ''
-                }}
+
+          <AnimatePresence mode="wait" initial={false}>
+            {file && meta ? (
+              <motion.div
+                key="picked"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18 }}
+                className="flex w-full items-center gap-3 rounded-xl bg-black/[0.04] p-3 text-left dark:bg-white/[0.06]"
               >
-                <X className="h-4 w-4" aria-hidden />
-              </Button>
-            </div>
-          ) : (
-            <>
-              <CloudUpload className="h-8 w-8 text-muted-foreground" aria-hidden />
-              <div>
-                <p className="text-sm font-medium">
-                  Drop a file here or click to browse
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  Code, CSVs, notes — anything up to {effectiveMaxMb} MB
-                </p>
-              </div>
-            </>
-          )}
+                <span className={`icon-tile h-10 w-10 shrink-0 ${meta.tile}`}>
+                  <meta.Icon className="h-5 w-5" aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-medium" title={file.name}>
+                    {file.name}
+                  </p>
+                  <p className="text-xs text-muted-foreground">
+                    {formatBytes(file.size)} ·{' '}
+                    <span className="uppercase">
+                      .{getExtension(file.name) || 'file'}
+                    </span>
+                  </p>
+                </div>
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  aria-label="Remove selected file"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setFile(null)
+                    if (inputRef.current) inputRef.current.value = ''
+                  }}
+                  className="h-9 w-9 rounded-xl"
+                >
+                  <X className="h-4 w-4" aria-hidden />
+                </Button>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="idle"
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18 }}
+                className="flex flex-col items-center gap-2.5"
+              >
+                <span
+                  className={`icon-tile h-12 w-12 ${
+                    dragOver
+                      ? 'bg-primary/15 text-primary'
+                      : 'bg-black/[0.04] text-muted-foreground dark:bg-white/[0.06]'
+                  }`}
+                >
+                  <CloudUpload
+                    className={`h-6 w-6 ${dragOver ? '' : 'float-soft'}`}
+                    aria-hidden
+                  />
+                </span>
+                <div>
+                  <p className="text-sm font-medium">
+                    {dragOver ? 'Drop it right here' : 'Drop a file or click to browse'}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Code, CSVs, notes — anything up to {effectiveMaxMb} MB
+                  </p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </motion.div>
 
         <div className="flex flex-col gap-3">
@@ -270,6 +331,8 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
           >
             {uploading ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+            ) : justUploaded ? (
+              <CheckCircle2 className="h-4 w-4" aria-hidden />
             ) : (
               <Upload className="h-4 w-4" aria-hidden />
             )}
@@ -277,7 +340,9 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
               ? progress > 0
                 ? `Uploading… ${progress}%`
                 : 'Uploading…'
-              : 'Upload'}
+              : justUploaded
+                ? 'Uploaded'
+                : 'Upload'}
           </Button>
           {/* slim animated progress bar while uploading */}
           <div
@@ -288,7 +353,7 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
           >
             <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
               <motion.div
-                className="h-full rounded-full bg-primary"
+                className="h-full rounded-full bg-gradient-to-r from-primary via-[#FF9A65] to-[#FFC2A5]"
                 animate={{ width: `${Math.max(progress, 6)}%` }}
                 transition={{ duration: 0.3 }}
               />
