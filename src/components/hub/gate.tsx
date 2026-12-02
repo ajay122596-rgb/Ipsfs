@@ -2,13 +2,65 @@
 
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { FolderLock, Loader2, LogIn } from 'lucide-react'
+import { Loader2, LogIn } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { saveCode } from '@/lib/hub-client'
 
 interface GateProps {
   onUnlocked: () => void
+}
+
+/** App-style icon tile — a golden crescent over silver waves, like the backdrop. */
+export function AppIcon({ size = 64 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 64 64"
+      aria-hidden
+      className="drop-shadow-[0_8px_20px_rgba(230,182,79,0.25)]"
+    >
+      <defs>
+        <linearGradient id="gate-tile" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#1a3550" />
+          <stop offset="1" stopColor="#0a1828" />
+        </linearGradient>
+        <linearGradient id="gate-moon" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6d27c" />
+          <stop offset="1" stopColor="#dfa93c" />
+        </linearGradient>
+        <linearGradient id="gate-sheen" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffffff" stopOpacity="0.16" />
+          <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+        </linearGradient>
+        <radialGradient id="gate-moonglow" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#f6d27c" stopOpacity="0.4" />
+          <stop offset="1" stopColor="#f6d27c" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#gate-tile)" />
+      <rect x="2" y="2" width="60" height="30" rx="15" fill="url(#gate-sheen)" />
+      <circle cx="29" cy="15" r="16" fill="url(#gate-moonglow)" />
+      <path d="M24 4a12 12 0 0 0 18 18 18 18 0 1 1-18-18Z" fill="url(#gate-moon)" />
+      <path
+        d="M13 44c3.7-2.8 7.4-2.8 11.1 0s7.4 2.8 11.1 0 7.4-2.8 11.1 0"
+        fill="none"
+        stroke="#bcd4e8"
+        strokeOpacity="0.9"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M19 52c2.9-2.2 5.8-2.2 8.7 0s5.8 2.2 8.7 0 5.8-2.2 8.7 0"
+        fill="none"
+        stroke="#bcd4e8"
+        strokeOpacity="0.55"
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+    </svg>
+  )
 }
 
 export function Gate({ onUnlocked }: GateProps) {
@@ -26,7 +78,13 @@ export function Gate({ onUnlocked }: GateProps) {
         headers: { 'x-hub-code': code.trim() },
       })
       if (res.status === 401) {
-        setError('Wrong passcode — ask your group members.')
+        setError('Wrong passcode — ask your team members.')
+        return
+      }
+      if (res.status === 500) {
+        setError(
+          'Hub is not configured on the server — ask whoever deployed it to set HUB_CODE, then try again.'
+        )
         return
       }
       if (!res.ok) {
@@ -45,30 +103,48 @@ export function Gate({ onUnlocked }: GateProps) {
   return (
     <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4">
       <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
+        initial={{ opacity: 0, y: 20, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         className="w-full max-w-sm"
       >
-        <div className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
-          <div className="mb-6 flex flex-col items-center gap-3 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10">
-              <FolderLock className="h-7 w-7 text-primary" aria-hidden />
-            </div>
+        <motion.div
+          animate={
+            error
+              ? { x: [0, -7, 7, -4, 4, 0] }
+              : { x: 0 }
+          }
+          transition={{ duration: 0.4 }}
+          className="glass-strong relative rounded-3xl p-7 sm:p-8"
+        >
+          {/* soft tint inside the gate card */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-b from-primary/[0.06] via-transparent to-transparent"
+          />
+
+          <div className="relative mb-7 flex flex-col items-center gap-3.5 text-center">
+            <motion.div
+              initial={{ scale: 0.8, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ delay: 0.1, duration: 0.4, ease: 'easeOut' }}
+            >
+              <AppIcon size={72} />
+            </motion.div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-primary">
-                Team DNK
+              <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-primary">
+                Project DNKM
               </p>
-              <h1 className="mt-1 text-xl font-semibold tracking-tight">
-                IP Project Hub
+              <h1 className="gold-text mt-2 font-display text-[2.55rem] leading-[1.2]">
+                The Team Locker
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Your group's private locker — enter the passcode to get in.
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Files and chat for Team DNKM — enter the passcode to get in.
               </p>
             </div>
           </div>
 
-          <form onSubmit={handleSubmit} className="space-y-3">
+          <form onSubmit={handleSubmit} className="relative space-y-3">
             <Input
               type="password"
               inputMode="text"
@@ -79,17 +155,21 @@ export function Gate({ onUnlocked }: GateProps) {
                 setError(null)
               }}
               aria-label="Group passcode"
+              aria-invalid={error ? true : undefined}
               autoFocus
-              className="h-11 text-center tracking-widest"
+              className="h-12 rounded-xl bg-white/60 text-center tracking-[0.2em] backdrop-blur-xl dark:bg-white/[0.06]"
             />
             {error && (
-              <p className="text-center text-sm text-destructive" role="alert">
+              <p
+                className="text-center text-sm text-destructive"
+                role="alert"
+              >
                 {error}
               </p>
             )}
             <Button
               type="submit"
-              className="h-11 w-full gap-2"
+              className="btn-shine h-12 w-full gap-2 rounded-xl text-[15px]"
               disabled={checking || !code.trim()}
             >
               {checking ? (
@@ -100,8 +180,8 @@ export function Gate({ onUnlocked }: GateProps) {
               {checking ? 'Checking…' : 'Unlock'}
             </Button>
           </form>
-        </div>
-        <p className="mt-4 text-center text-xs text-muted-foreground">
+        </motion.div>
+        <p className="mt-5 text-center text-xs text-muted-foreground">
           Your passcode stays on this device — you only enter it once.
         </p>
       </motion.div>

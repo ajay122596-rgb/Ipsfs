@@ -1,8 +1,9 @@
 'use client'
 
 import { format, parseISO } from 'date-fns'
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import {
+  ArrowDownWideNarrow,
   CalendarDays,
   Download,
   Eye,
@@ -17,7 +18,7 @@ import {
   Trash2,
   User,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -31,6 +32,13 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
 import { useToast } from '@/hooks/use-toast'
 import {
   type HubFile,
@@ -47,6 +55,15 @@ interface FileListProps {
   onChanged: () => void
   onPreview: (file: HubFile) => void
   onUnauthorized: () => void
+}
+
+type SortKey = 'newest' | 'oldest' | 'largest' | 'name'
+
+const SORT_LABELS: Record<SortKey, string> = {
+  newest: 'Newest first',
+  oldest: 'Oldest first',
+  largest: 'Largest',
+  name: 'Name A–Z',
 }
 
 function iconFor(name: string) {
@@ -68,18 +85,55 @@ export function FileList({
 }: FileListProps) {
   const { toast } = useToast()
   const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<SortKey>('newest')
+  const [typeFilter, setTypeFilter] = useState<string>('all')
   const [deleting, setDeleting] = useState<HubFile | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
 
-  const filtered = files.filter((f) => {
+  // type chips derived from what the team actually uploaded (top 6 types)
+  const typeChips = useMemo(() => {
+    const counts = new Map<string, number>()
+    for (const f of files) {
+      const ext = getExtension(f.name) || 'file'
+      counts.set(ext, (counts.get(ext) ?? 0) + 1)
+    }
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([ext, count]) => ({ ext, count }))
+  }, [files])
+
+  const filtered = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return true
-    return (
-      f.name.toLowerCase().includes(q) ||
-      f.note.toLowerCase().includes(q) ||
-      f.uploader.toLowerCase().includes(q)
-    )
-  })
+    const list = files.filter((f) => {
+      if (typeFilter !== 'all') {
+        const ext = getExtension(f.name) || 'file'
+        if (ext !== typeFilter) return false
+      }
+      if (!q) return true
+      return (
+        f.name.toLowerCase().includes(q) ||
+        f.note.toLowerCase().includes(q) ||
+        f.uploader.toLowerCase().includes(q)
+      )
+    })
+    switch (sort) {
+      case 'newest':
+        return [...list].sort(
+          (a, b) => +parseISO(b.createdAt) - +parseISO(a.createdAt)
+        )
+      case 'oldest':
+        return [...list].sort(
+          (a, b) => +parseISO(a.createdAt) - +parseISO(b.createdAt)
+        )
+      case 'largest':
+        return [...list].sort((a, b) => b.size - a.size)
+      case 'name':
+        return [...list].sort((a, b) =>
+          a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+        )
+    }
+  }, [files, query, sort, typeFilter])
 
   async function handleDownload(file: HubFile) {
     setBusyId(file.id)
@@ -123,12 +177,9 @@ export function FileList({
   }
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3, delay: 0.05 }}
+    <section
       aria-label="Shared files"
-      className="flex flex-col gap-4 rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+      className="glass flex flex-col gap-4 rounded-3xl p-4 sm:p-6"
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
@@ -136,18 +187,73 @@ export function FileList({
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
             Shared files
             <span className="ml-2 font-mono text-xs normal-case">
-              ({files.length})
+              ({filtered.length}
+              {typeFilter !== 'all' || query ? ` of ${files.length}` : ''})
             </span>
           </h2>
         </div>
-        <Input
-          placeholder="Search name, note, file…"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          aria-label="Search files"
-          className="h-9 sm:max-w-64"
-        />
+        <div className="flex items-center gap-2">
+          <Input
+            placeholder="Search name, note, file…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="Search files"
+            className="h-9 rounded-xl bg-white/60 backdrop-blur-xl sm:max-w-56 dark:bg-white/[0.05]"
+          />
+          <Select value={sort} onValueChange={(v) => setSort(v as SortKey)}>
+            <SelectTrigger
+              className="h-9 w-9 shrink-0 gap-0 rounded-xl bg-white/60 px-0 backdrop-blur-xl dark:bg-white/[0.05]"
+              aria-label="Sort files"
+            >
+              <ArrowDownWideNarrow className="h-4 w-4" aria-hidden />
+            </SelectTrigger>
+            <SelectContent>
+              {(Object.keys(SORT_LABELS) as SortKey[]).map((k) => (
+                <SelectItem key={k} value={k}>
+                  {SORT_LABELS[k]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
+
+      {typeChips.length > 1 && (
+        <div
+          className="-mt-1 flex flex-wrap gap-1.5"
+          role="group"
+          aria-label="Filter by file type"
+        >
+          <button
+            type="button"
+            onClick={() => setTypeFilter('all')}
+            aria-pressed={typeFilter === 'all'}
+            className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-all active:scale-95 ${
+              typeFilter === 'all'
+                ? 'border-transparent bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+                : 'border-black/[0.08] bg-white/50 text-muted-foreground backdrop-blur-xl hover:bg-white/80 dark:border-white/[0.10] dark:bg-white/[0.05] dark:hover:bg-white/[0.10]'
+            }`}
+          >
+            All
+          </button>
+          {typeChips.map(({ ext, count }) => (
+            <button
+              key={ext}
+              type="button"
+              onClick={() => setTypeFilter(ext)}
+              aria-pressed={typeFilter === ext}
+              className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-all active:scale-95 ${
+                typeFilter === ext
+                  ? 'border-transparent bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.22)]'
+                  : 'border-black/[0.08] bg-white/50 text-muted-foreground backdrop-blur-xl hover:bg-white/80 dark:border-white/[0.10] dark:bg-white/[0.05] dark:hover:bg-white/[0.10]'
+              }`}
+            >
+              .{ext}
+              <span className="ml-1 opacity-60">{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading ? (
         <div className="flex items-center justify-center gap-2 py-12 text-muted-foreground">
@@ -156,7 +262,7 @@ export function FileList({
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center gap-2 py-12 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-muted">
+          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-black/[0.04] dark:bg-white/[0.06]">
             <Inbox className="h-6 w-6 text-muted-foreground" aria-hidden />
           </div>
           <p className="text-sm font-medium">
@@ -167,100 +273,119 @@ export function FileList({
           <p className="text-xs text-muted-foreground">
             {files.length === 0
               ? 'Python files, CSVs, notes — use the box above.'
-              : 'Try a different keyword.'}
+              : 'Try a different keyword or filter.'}
           </p>
         </div>
       ) : (
         <ul className="flex flex-col gap-3">
-          {filtered.map((file) => {
-            const Icon = iconFor(file.name)
-            return (
-              <li
-                key={file.id}
-                className="flex flex-col gap-3 rounded-xl border bg-background/50 p-3 transition-colors hover:border-primary/30 sm:flex-row sm:items-center sm:gap-4 sm:p-4"
-              >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                  <Icon className="h-5 w-5 text-primary" aria-hidden />
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                    <p
-                      className="max-w-full truncate text-sm font-medium"
-                      title={file.name}
-                    >
-                      {file.name}
-                    </p>
-                    <Badge variant="secondary" className="text-[10px]">
-                      {formatBytes(file.size)}
-                    </Badge>
-                    <Badge variant="outline" className="text-[10px]">
-                      .{getExtension(file.name) || 'file'}
-                    </Badge>
+          <AnimatePresence initial={false} mode="popLayout">
+            {filtered.map((file) => {
+              const Icon = iconFor(file.name)
+              return (
+                <motion.li
+                  key={file.id}
+                  layout
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{
+                    duration: 0.25,
+                    ease: 'easeOut',
+                    layout: { duration: 0.25 },
+                  }}
+                  className="group flex flex-col gap-3 rounded-2xl border border-black/[0.05] bg-white/45 p-3 backdrop-blur-xl transition-colors hover:border-primary/30 dark:border-white/[0.07] dark:bg-white/[0.03] sm:flex-row sm:items-center sm:gap-4 sm:p-4"
+                >
+                  <div className="icon-tile h-10 w-10 shrink-0 bg-primary/10">
+                    <Icon className="h-5 w-5 text-primary" aria-hidden />
                   </div>
-                  {file.note ? (
-                    <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
-                      <NotebookPen
-                        className="mt-0.5 h-3 w-3 shrink-0"
-                        aria-hidden
-                      />
-                      <span className="min-w-0 break-words">{file.note}</span>
-                    </p>
-                  ) : (
-                    <p className="mt-1 text-xs italic text-muted-foreground/60">
-                      No note
-                    </p>
-                  )}
-                  <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
-                    <span className="flex items-center gap-1">
-                      <User className="h-3 w-3" aria-hidden />
-                      {file.uploader}
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <CalendarDays className="h-3 w-3" aria-hidden />
-                      {format(parseISO(file.createdAt), 'd MMM yyyy, h:mm a')}
-                    </span>
-                  </p>
-                </div>
 
-                <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
-                  {isPreviewable(file) && (
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <p
+                        className="max-w-full truncate text-sm font-medium"
+                        title={file.name}
+                      >
+                        {file.name}
+                      </p>
+                      <Badge
+                        variant="secondary"
+                        className="rounded-full text-[10px]"
+                      >
+                        {formatBytes(file.size)}
+                      </Badge>
+                      <Badge
+                        variant="outline"
+                        className="rounded-full text-[10px]"
+                      >
+                        .{getExtension(file.name) || 'file'}
+                      </Badge>
+                    </div>
+                    {file.note ? (
+                      <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+                        <NotebookPen
+                          className="mt-0.5 h-3 w-3 shrink-0"
+                          aria-hidden
+                        />
+                        <span className="min-w-0 break-words">{file.note}</span>
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-xs italic text-muted-foreground/60">
+                        No note
+                      </p>
+                    )}
+                    <p className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <User className="h-3 w-3" aria-hidden />
+                        {file.uploader}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <CalendarDays className="h-3 w-3" aria-hidden />
+                        {format(parseISO(file.createdAt), 'd MMM yyyy, h:mm a')}
+                      </span>
+                    </p>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5 self-end sm:self-center">
+                    {isPreviewable(file) && (
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        aria-label={`Preview ${file.name}`}
+                        className="h-9 w-9 rounded-xl"
+                        onClick={() => onPreview(file)}
+                      >
+                        <Eye className="h-4 w-4" aria-hidden />
+                      </Button>
+                    )}
                     <Button
                       size="icon"
                       variant="ghost"
-                      aria-label={`Preview ${file.name}`}
-                      onClick={() => onPreview(file)}
+                      aria-label={`Download ${file.name}`}
+                      className="h-9 w-9 rounded-xl"
+                      disabled={busyId === file.id}
+                      onClick={() => handleDownload(file)}
                     >
-                      <Eye className="h-4 w-4" aria-hidden />
+                      {busyId === file.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                      ) : (
+                        <Download className="h-4 w-4" aria-hidden />
+                      )}
                     </Button>
-                  )}
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Download ${file.name}`}
-                    disabled={busyId === file.id}
-                    onClick={() => handleDownload(file)}
-                  >
-                    {busyId === file.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-                    ) : (
-                      <Download className="h-4 w-4" aria-hidden />
-                    )}
-                  </Button>
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    aria-label={`Delete ${file.name}`}
-                    className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                    disabled={busyId === file.id}
-                    onClick={() => setDeleting(file)}
-                  >
-                    <Trash2 className="h-4 w-4" aria-hidden />
-                  </Button>
-                </div>
-              </li>
-            )
-          })}
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={`Delete ${file.name}`}
+                      className="h-9 w-9 rounded-xl text-destructive opacity-100 transition-opacity hover:bg-destructive/10 hover:text-destructive focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+                      disabled={busyId === file.id}
+                      onClick={() => setDeleting(file)}
+                    >
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                    </Button>
+                  </div>
+                </motion.li>
+              )
+            })}
+          </AnimatePresence>
         </ul>
       )}
 
@@ -268,7 +393,7 @@ export function FileList({
         open={deleting !== null}
         onOpenChange={(open) => !open && setDeleting(null)}
       >
-        <AlertDialogContent>
+        <AlertDialogContent className="rounded-3xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Delete this file?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -283,20 +408,19 @@ export function FileList({
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Keep it</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl">Keep it</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 e.preventDefault()
                 handleDelete()
               }}
-              className="bg-destructive text-white hover:bg-destructive/90"
+              className="rounded-xl bg-destructive text-white hover:bg-destructive/90"
             >
               Yes, delete
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </motion.section>
+    </section>
   )
 }
-

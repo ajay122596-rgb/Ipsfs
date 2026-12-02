@@ -33,3 +33,42 @@ export async function DELETE(req: Request, { params }: Params) {
   await db.chatMessage.delete({ where: { id } })
   return Response.json({ ok: true })
 }
+
+/** Edit a chat message — only the device that sent it may edit it. */
+export async function PATCH(req: Request, { params }: Params) {
+  if (!checkCode(req)) return unauthorized()
+
+  const { id } = await params
+  const body = await req.json().catch(() => null)
+  const senderId = ((body?.senderId as string) ?? '').trim().slice(0, 64)
+  const text = ((body?.text as string) ?? '').trim().slice(0, 1000)
+
+  if (!senderId) {
+    return Response.json({ error: 'Missing sender id' }, { status: 400 })
+  }
+  if (!text) {
+    return Response.json({ error: 'Message is empty' }, { status: 400 })
+  }
+
+  const existing = await db.chatMessage.findUnique({
+    where: { id },
+    select: { senderId: true },
+  })
+  if (!existing) {
+    return Response.json({ error: 'Message not found' }, { status: 404 })
+  }
+  if (existing.senderId !== senderId) {
+    return Response.json(
+      { error: 'You can only edit your own messages' },
+      { status: 403 }
+    )
+  }
+
+  const updated = await db.chatMessage.update({
+    where: { id },
+    data: { text, editedAt: new Date() },
+    select: { id: true, name: true, senderId: true, text: true, editedAt: true, createdAt: true },
+  })
+
+  return Response.json({ message: updated })
+}

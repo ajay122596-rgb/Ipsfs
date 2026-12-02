@@ -20,7 +20,7 @@ export async function POST(req: Request) {
 
   const saved = await db.chatMessage.create({
     data: { name, senderId, text },
-    select: { id: true, name: true, senderId: true, text: true, createdAt: true },
+    select: { id: true, name: true, senderId: true, text: true, editedAt: true, createdAt: true },
   })
 
   return Response.json({ message: saved }, { status: 201 })

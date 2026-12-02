@@ -126,3 +126,34 @@ const LANGUAGE_MAP: Record<string, string> = {
 export function getLanguage(name: string): string | undefined {
   return LANGUAGE_MAP[getExtension(name)]
 }
+
+/**
+ * Night-lake avatar colors (deterministic per name — midnight wave, steel
+ * blue, moonstone, ice, dusk gold, coral, deep teal, slate). Literal
+ * strings for Tailwind's scanner.
+ */
+const AVATAR_CLASSES = [
+  'bg-[#1f4a73]',
+  'bg-[#2e6a8e]',
+  'bg-[#4d7fa3]',
+  'bg-[#7a9cb5]',
+  'bg-[#c9973d]',
+  'bg-[#cf6a5d]',
+  'bg-[#3f7d8c]',
+  'bg-[#5d8493]',
+]
+
+export function avatarClassFor(name: string): string {
+  let hash = 0
+  for (let i = 0; i < name.length; i++) {
+    hash = (hash * 31 + name.charCodeAt(i)) | 0
+  }
+  return AVATAR_CLASSES[Math.abs(hash) % AVATAR_CLASSES.length]
+}
+
+export function initialsFor(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[1][0]).toUpperCase()
+}

@@ -18,7 +18,6 @@ import { Textarea } from '@/components/ui/textarea'
 import { useToast } from '@/hooks/use-toast'
 import {
   MAX_FILE_MB,
-  MAX_SIZE,
   formatBytes,
   getUploaderName,
   saveUploaderName,
@@ -155,12 +154,9 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
   }
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.3 }}
+    <section
       aria-label="Upload files"
-      className="rounded-2xl border bg-card p-4 shadow-sm sm:p-6"
+      className="glass rounded-3xl p-4 sm:p-6"
     >
       <div className="mb-4 flex items-center gap-2">
         <Upload className="h-4 w-4 text-primary" aria-hidden />
@@ -170,7 +166,7 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <div
+        <motion.div
           role="button"
           tabIndex={0}
           aria-label="Choose a file to upload"
@@ -184,10 +180,12 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
           }}
           onDragLeave={() => setDragOver(false)}
           onDrop={handleDrop}
-          className={`flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+          animate={{ scale: dragOver ? 1.02 : 1 }}
+          transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+          className={`flex min-h-36 cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-4 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
             dragOver
-              ? 'border-primary bg-primary/5'
-              : 'border-border hover:border-primary/40 hover:bg-muted/50'
+              ? 'border-primary bg-primary/[0.07]'
+              : 'border-black/15 bg-white/40 hover:border-primary/50 hover:bg-primary/[0.04] dark:border-white/[0.14] dark:bg-white/[0.03] dark:hover:border-primary/50'
           }`}
         >
           <input
@@ -198,7 +196,7 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
             onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
           />
           {file ? (
-            <div className="flex w-full items-center gap-3 rounded-lg bg-muted/60 p-3 text-left">
+            <div className="flex w-full items-center gap-3 rounded-xl bg-black/[0.04] p-3 text-left dark:bg-white/[0.06]">
               <FileIcon className="h-8 w-8 shrink-0 text-primary" aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{file.name}</p>
@@ -232,7 +230,7 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
               </div>
             </>
           )}
-        </div>
+        </motion.div>
 
         <div className="flex flex-col gap-3">
           <div className="grid gap-1.5">
@@ -245,7 +243,7 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
               value={uploader}
               onChange={(e) => setUploader(e.target.value)}
               maxLength={60}
-              className="h-10"
+              className="h-10 rounded-xl bg-white/60 backdrop-blur-xl dark:bg-white/[0.05]"
             />
           </div>
           <div className="grid flex-1 gap-1.5">
@@ -262,13 +260,13 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
               value={note}
               onChange={(e) => setNote(e.target.value)}
               maxLength={500}
-              className="min-h-20 resize-none"
+              className="min-h-20 resize-none rounded-xl bg-white/60 backdrop-blur-xl dark:bg-white/[0.05]"
             />
           </div>
           <Button
             onClick={handleUpload}
             disabled={!file || uploading}
-            className="h-11 w-full gap-2"
+            className="btn-shine h-11 w-full gap-2 rounded-xl"
           >
             {uploading ? (
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
@@ -281,8 +279,23 @@ export function UploadCard({ onUploaded }: UploadCardProps) {
                 : 'Uploading…'
               : 'Upload'}
           </Button>
+          {/* slim animated progress bar while uploading */}
+          <div
+            className={`overflow-hidden transition-all duration-300 ${
+              uploading ? 'max-h-2 opacity-100' : 'max-h-0 opacity-0'
+            }`}
+            aria-hidden
+          >
+            <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.08]">
+              <motion.div
+                className="h-full rounded-full bg-primary"
+                animate={{ width: `${Math.max(progress, 6)}%` }}
+                transition={{ duration: 0.3 }}
+              />
+            </div>
+          </div>
         </div>
       </div>
-    </motion.section>
+    </section>
   )
 }

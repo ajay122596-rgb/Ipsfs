@@ -1,0 +1,49 @@
+// Local development schema (SQLite).
+//
+// The committed prisma/schema.prisma uses "postgresql" because the Vercel
+// build (`vercel.json`) runs `prisma db push` against the project's Postgres
+// database. Serverless Vercel cannot open SQLite files, but local dev wants
+// zero setup — so run `bun run db:local` once to generate + push this
+// schema into ./dev.db (or wherever DATABASE_URL points), then `bun run dev`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model StoredFile {
+  id        String   @id @default(cuid())
+  name      String
+  note      String   @default("")
+  uploader  String   @default("Anonymous")
+  mimeType  String   @default("application/octet-stream")
+  size      Int
+  data      Bytes
+  blobUrl   String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+model ChatMessage {
+  id        String    @id @default(cuid())
+  name      String
+  senderId  String    @default("")
+  text      String
+  editedAt  DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+model ChatPresence {
+  name        String    @id
+  lastSeen    DateTime  @default(now())
+  typingUntil DateTime?
+
+  @@index([lastSeen])
+}

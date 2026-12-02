@@ -24,7 +24,7 @@ export async function POST(request: Request) {
     const jsonResponse = await handleUpload({
       token,
       request,
-      body: request.body as HandleUploadBody,
+      body: request.body as unknown as HandleUploadBody,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
         if (clientPayload !== HUB_CODE) {
           throw new Error('Unauthorized')
